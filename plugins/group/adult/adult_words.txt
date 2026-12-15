@@ -1,0 +1,15 @@
+# Adult words used by the adult-content guard (plugins/group/adultguard.py).
+# One word or phrase per line. Lines starting with # are comments.
+# Matching is case-insensitive and whole-word.
+# Restart the bot after editing this file.
+porn
+pornhub
+xxx
+nude
+nudes
+onlyfans
+hentai
+nsfw
+sex video
+adult video
+blowjob
