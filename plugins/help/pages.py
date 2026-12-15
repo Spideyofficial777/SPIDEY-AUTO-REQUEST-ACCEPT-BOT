@@ -1,9 +1,6 @@
 """Help pages strictly matching working commands in Spidey Bot."""
 from .registry import Command, Page, register
 
-# ------------------------------------------------------------------
-# PUBLIC / NORMAL USER PAGES (access="user")
-# ------------------------------------------------------------------
 
 register(Page(
     key="general",
@@ -18,7 +15,7 @@ register(Page(
         Command("start", "Start the bot and view the welcome menu.", "/start", "Everyone", examples=("/start",)),
         Command("help", "Open the interactive help menu or jump directly to a command.", "/help [command|category]", "Everyone", examples=("/help", "/help report")),
         Command("info", "View Telegram profile details of a user.", "/info [reply|@username|user_id]", "Everyone", examples=("/info", "/info @username")),
-        Command("report", "Alert group admins about a rule-breaking message.", "/report (reply to message)", "Everyone", examples=("(reply) /report", "@admin")),
+        Command("report", "Alert group admins with interactive Delete/Mute/Ban/Dismiss buttons.", "/report [reason] (reply to message)", "Everyone", examples=("(reply) /report spam", "(reply) @admin")),
     ),
 ))
 
@@ -44,9 +41,6 @@ register(Page(
     ),
 ))
 
-# ------------------------------------------------------------------
-# GROUP ADMIN PAGES (access="admin" — hidden from normal users)
-# ------------------------------------------------------------------
 
 register(Page(
     key="private",
@@ -189,9 +183,6 @@ register(Page(
     ),
 ))
 
-# ------------------------------------------------------------------
-# BOT ADMIN PAGE (access="bot_admin" — visible ONLY to ADMINS)
-# ------------------------------------------------------------------
 
 register(Page(
     key="botadmin",
