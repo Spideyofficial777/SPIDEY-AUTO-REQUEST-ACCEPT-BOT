@@ -37,7 +37,6 @@ async def unmute(client, message):
     permissions = ChatPermissions(
         can_send_messages=True,
         can_send_media_messages=True,
-        can_send_other_messages=True,
         can_add_web_page_previews=True,
         can_send_polls=True,
     )

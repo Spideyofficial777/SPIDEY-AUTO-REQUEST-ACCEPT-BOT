@@ -50,17 +50,21 @@ welcome_image = "https://envs.sh/v3t.jpg"
 
 @app.on_message(filters.command("start"))
 async def start(bot, message):
-    try:
-        import random
-        if EMOJI_MODE:
-            await message.react(emoji=random.choice(REACTIONS), big=True)
+    if EMOJI_MODE:
+        try:
+            import random
+            emoji_choice = random.choice(REACTIONS).replace("\ufe0f", "")
+            await message.react(emoji=emoji_choice, big=True)
+        except Exception as e:
+            logging.debug(f"Reaction skipped: {e}")
 
+    try:
         if temp.U_NAME is None:
             temp.U_NAME = (await bot.get_me()).username
         if temp.B_NAME is None:
             temp.B_NAME = (await bot.get_me()).first_name
     except Exception as e:
-        print(f"Error fetching bot details: {e}")
+        logging.warning(f"Error fetching bot details: {e}")
 
     user_id = message.from_user.id
     user_name = message.from_user.first_name

@@ -8,6 +8,10 @@ import logging
 import aiohttp
 
 
+class InvalidHash(Exception):
+    pass
+
+
 async def render_page(id, secure_hash, src=None):
     file = await SpideyBot.get_messages(int(LOG_CHANNEL), int(id))
     file_data = await get_file_ids(SpideyBot, int(LOG_CHANNEL), int(id))
