@@ -36,16 +36,23 @@ from Spidey.util.keepalive import ping_server
 from Spidey.bot.clients import initialize_clients
 from plugins.group.group_registry import validate_registered_groups
 from plugins.force_sub import validate_force_sub_channels
+from plugins.group.alert_cleanup import start_alert_cleanup_scheduler
 
 # Explicitly import nested group modules so they work even when the configured
 # Pyrogram smart-plugin loader only scans the top-level plugins directory.
 GROUP_MODULES = (
-    "welcome", "goodbye", "moderation", "warnings", "bans", "mutes",
+    "linkguard", "botcleanup", "adultguard", "welcome", "goodbye", "moderation", "warnings", "bans", "mutes",
     "notes", "filters", "locks", "antiflood", "antispam", "reports",
     "admin_tools", "settings", "private_help", "leave",
+    "federation", "globalban", "backup", "antiraid",
+    "shadow_mute", "spam_fingerprint", "account_risk", "automation_guard",
+    "deleted_cleanup", "username_guard", "alert_cleanup", "private_control",
 )
 for module_name in GROUP_MODULES:
     importlib.import_module(f"plugins.group.{module_name}")
+
+for help_module in ("help", "callbacks"):
+    importlib.import_module(f"plugins.help.{help_module}")
 
 SpideyBot.start()
 loop = asyncio.get_event_loop()
@@ -120,6 +127,8 @@ async def Spidey_start():
     await app.setup()
     bind_address = "0.0.0.0"
     await web.TCPSite(app, bind_address, PORT).start()
+
+    start_alert_cleanup_scheduler(SpideyBot)
 
     await idle()
 
