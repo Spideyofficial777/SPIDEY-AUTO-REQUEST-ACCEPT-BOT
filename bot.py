@@ -6,7 +6,6 @@ from pyrogram import idle
 import logging
 import logging.config
 
-# Get logging configurations
 logging.config.fileConfig('logging.conf')
 logging.getLogger().setLevel(logging.INFO)
 logging.getLogger("pyrogram").setLevel(logging.ERROR)
@@ -38,8 +37,6 @@ from plugins.group.group_registry import validate_registered_groups
 from plugins.force_sub import validate_force_sub_channels
 from plugins.group.alert_cleanup import start_alert_cleanup_scheduler
 
-# Explicitly import nested group modules so they work even when the configured
-# Pyrogram smart-plugin loader only scans the top-level plugins directory.
 GROUP_MODULES = (
     "linkguard", "botcleanup", "adultguard", "welcome", "goodbye", "moderation", "warnings", "bans", "mutes",
     "notes", "filters", "locks", "antiflood", "antispam", "reports",

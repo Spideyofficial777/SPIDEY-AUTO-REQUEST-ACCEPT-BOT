@@ -9,8 +9,6 @@ from .helpers import admin_required, resolve_actor, resolve_target
 
 logger = logging.getLogger(__name__)
 
-# Small delay between cross-chat API calls when fanning an action out to every
-# chat subscribed to a federation, to stay well clear of Telegram flood limits.
 _FAN_OUT_DELAY = 0.35
 
 
@@ -27,8 +25,6 @@ async def _mention_or_id(client, user_id):
 
 
 async def _resolve_fed_for_reply(message, fed_arg):
-    """Resolve a fed_id either from an explicit argument or from the
-    federation the current chat is subscribed to. Returns (fed_doc, error)."""
     fed_id = fed_arg
     if not fed_id:
         fed_id = await db.group_db.get_chat_fed(message.chat.id)

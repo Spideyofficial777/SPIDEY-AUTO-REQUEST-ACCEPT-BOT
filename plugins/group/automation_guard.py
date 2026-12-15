@@ -1,19 +1,3 @@
-"""Automation timing, join-to-message trap, and robotic cadence detection.
-
-Catches userbot / automated spam accounts by detecting:
-1. Join-to-Message Trap: posting within N seconds of joining the group.
-2. Repeat Spam: sending the same normalized message N times within 60 seconds.
-3. Robotic Cadence: sending >= 4 messages with near-constant inter-message
-   intervals (low standard deviation, typical of sleep-loop automation).
-
-Commands (work in groups including anonymous admins, and in private chat):
-* /autoguard on|off
-* /autoguard jointrap <0-300>        (seconds after join; 0 disables)
-* /autoguard repeat <0-10>           (duplicate messages in 60s; 0 disables)
-* /autoguard cadence on|off          (fixed-interval timing detector)
-* /autoguard action ban|mute|shadowmute
-* /autoguard status
-"""
 import logging
 import math
 import time
@@ -35,7 +19,6 @@ logger = logging.getLogger(__name__)
 _VALID_ACTIONS = {'ban', 'mute', 'shadowmute'}
 _MUTE_PERMS = ChatPermissions()
 
-# Per-(chat_id, user_id) in-memory tracking
 _join_times = {}
 _msg_times = defaultdict(lambda: deque(maxlen=10))
 _recent_hashes = defaultdict(lambda: deque(maxlen=15))
@@ -62,7 +45,6 @@ def _is_robotic_cadence(timestamps):
         return False
     variance = sum((x - avg) ** 2 for x in intervals) / len(intervals)
     stddev = math.sqrt(variance)
-    # Robotic loop: very tight interval consistency (<= 0.6s stddev) or rapid burst (< 1.2s avg)
     return stddev <= 0.6 or (len(intervals) >= 4 and avg < 1.2)
 
 
@@ -176,7 +158,6 @@ async def enforce_automation_guard(client, message):
     now = time.monotonic()
     trigger_reason = None
 
-    # 1. Join-to-Message Trap
     join_trap = int(settings.get('join_trap_seconds', 20) or 0)
     joined_at = _join_times.get(key)
     if join_trap > 0 and joined_at is not None:
@@ -186,7 +167,6 @@ async def enforce_automation_guard(client, message):
         else:
             _join_times.pop(key, None)
 
-    # 2. Repeat duplicate messages in 60s
     repeat_limit = int(settings.get('repeat_limit', 3) or 0)
     raw_text = message.text or message.caption or ''
     if not trigger_reason and repeat_limit >= 2 and raw_text:
@@ -201,7 +181,6 @@ async def enforce_automation_guard(client, message):
             if same_count >= repeat_limit:
                 trigger_reason = f'repeat spam ({same_count} identical messages in 60s)'
 
-    # 3. Robotic fixed-interval cadence detection
     if not trigger_reason and settings.get('cadence_enabled', True):
         times = _msg_times[key]
         times.append(now)

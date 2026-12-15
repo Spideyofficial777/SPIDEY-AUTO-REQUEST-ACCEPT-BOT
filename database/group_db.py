@@ -196,9 +196,6 @@ class GroupDB:
         doc = await self.blacklist.find_one({'chat_id': chat_id})
         return doc.get('words', []) if doc else []
 
-    # ------------------------------------------------------------------
-    # Adult-content guard
-    # ------------------------------------------------------------------
 
     async def bump_adult_warning(self, chat_id, user_id, warn_limit):
         from pymongo import ReturnDocument
@@ -210,7 +207,6 @@ class GroupDB:
         )
 
     async def record_adult_mute(self, chat_id, user_id, warns):
-        # After a mute, the next offence gives one warning and mutes again.
         await self.adult_strikes.update_one(
             {'chat_id': chat_id, 'user_id': user_id},
             {'$inc': {'mutes': 1}, '$set': {'next_mute_at': warns + 1}},
@@ -230,9 +226,6 @@ class GroupDB:
         doc = await self.adult_words.find_one({'chat_id': chat_id})
         return doc.get('words', []) if doc else []
 
-    # ------------------------------------------------------------------
-    # Federation system
-    # ------------------------------------------------------------------
 
     async def create_fed(self, fed_id, name, owner_id):
         doc = {
@@ -317,9 +310,6 @@ class GroupDB:
     async def count_fed_bans(self, fed_id):
         return await self.fed_bans.count_documents({'fed_id': fed_id})
 
-    # ------------------------------------------------------------------
-    # Global ban / global mute (bot-wide, independent of federations)
-    # ------------------------------------------------------------------
 
     async def add_gban(self, user_id, admin_id, reason=''):
         await self.gbans.update_one(
@@ -359,9 +349,6 @@ class GroupDB:
     async def list_gmutes(self):
         return [d async for d in self.gmutes.find({})]
 
-    # ------------------------------------------------------------------
-    # Anti-raid (join-flood detection + lockdown)
-    # ------------------------------------------------------------------
 
     _RAID_DEFAULTS = {
         'enabled': False,
@@ -407,9 +394,6 @@ class GroupDB:
             return None
         return doc
 
-    # ------------------------------------------------------------------
-    # Cross-account spam fingerprinting
-    # ------------------------------------------------------------------
 
     _SPAM_FP_DEFAULTS = {
         'enabled': True,
@@ -451,9 +435,6 @@ class GroupDB:
     async def clear_spam_fingerprints(self, chat_id):
         return (await self.spam_fingerprints.delete_many({'chat_id': chat_id})).deleted_count
 
-    # ------------------------------------------------------------------
-    # Silent / Shadow-mute trap
-    # ------------------------------------------------------------------
 
     async def add_shadow_mute(self, chat_id, user_id, admin_id=None, reason=''):
         await self.shadow_mutes.update_one(
@@ -476,9 +457,6 @@ class GroupDB:
         cursor = self.shadow_mutes.find({'chat_id': chat_id}).sort('muted_at', -1)
         return [d async for d in cursor]
 
-    # ------------------------------------------------------------------
-    # New-account risk scoring
-    # ------------------------------------------------------------------
 
     _RISK_DEFAULTS = {
         'enabled': False,
@@ -500,9 +478,6 @@ class GroupDB:
             return
         await self.risk_settings.update_one({'chat_id': chat_id}, {'$set': fields}, upsert=True)
 
-    # ------------------------------------------------------------------
-    # Automation timing & cadence guard
-    # ------------------------------------------------------------------
 
     _AUTO_GUARD_DEFAULTS = {
         'enabled': False,
@@ -524,9 +499,6 @@ class GroupDB:
             return
         await self.auto_guard_settings.update_one({'chat_id': chat_id}, {'$set': fields}, upsert=True)
 
-    # ------------------------------------------------------------------
-    # Per-group @username mention blocker
-    # ------------------------------------------------------------------
 
     _USERNAME_GUARD_DEFAULTS = {
         'enabled': False,
@@ -547,9 +519,6 @@ class GroupDB:
             return
         await self.username_guard_settings.update_one({'chat_id': chat_id}, {'$set': fields}, upsert=True)
 
-    # ------------------------------------------------------------------
-    # Per-group guard alert auto-delete
-    # ------------------------------------------------------------------
 
     _ALERT_CLEANUP_DEFAULTS = {
         'enabled': True,

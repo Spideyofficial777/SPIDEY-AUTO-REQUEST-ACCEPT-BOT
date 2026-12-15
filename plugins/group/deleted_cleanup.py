@@ -1,11 +1,3 @@
-"""Filter and remove Telegram Deleted Accounts (zombies) from groups.
-
-Commands (work in groups including anonymous admins, and in private chat):
-* /deletedlist  (aliases: /deletedaccs, /zombies)
-    Scans the group and lists/counts all deleted accounts.
-* /removedeleted (aliases: /cleandeleted, /removezombies)
-    Removes all non-admin deleted accounts from the group.
-"""
 import asyncio
 import logging
 

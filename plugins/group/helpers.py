@@ -320,14 +320,6 @@ async def send_payload_to_chat(client, chat_id, data):
 
 
 def extract_repeat(text):
-    """
-    Detect a {repeat <interval>} tag inside note text, strip it out, and
-    resolve the interval to seconds.
-
-    Returns a tuple: (clean_text, raw_interval_or_None, seconds_or_None)
-    - raw_interval is None if no {repeat ...} tag was present at all.
-    - seconds is None if the tag was present but the interval is invalid.
-    """
     if not text:
         return (text or '', None, None)
     match = REPEAT_RE.search(text)

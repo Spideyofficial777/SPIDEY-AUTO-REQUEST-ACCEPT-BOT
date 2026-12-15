@@ -1,19 +1,3 @@
-"""Always-on link guard for group messages.
-
-For non-admin senders this module deletes any message that carries a link in
-one of these forms:
-
-* a URL or bare domain in the text or caption (``https://…``, ``www.…``,
-  ``t.me/…``, ``tg://…``, ``example.com/…``), including commands and edits;
-* a hidden hyperlink, i.e. a ``text_link`` entity such as "click here" that
-  points at a URL;
-* an inline keyboard button with a URL (sent through an inline bot, etc.);
-* a URL hidden with zero-width characters.
-
-Admins, anonymous admins and the bot itself are exempt. Links are blocked by
-default; an admin can allow them with ``/unlock links`` and block them again
-with ``/lock links``.
-"""
 import asyncio
 import logging
 import re
@@ -32,8 +16,6 @@ NOTICE_TEXT = "<b>sᴇɴᴅɪɴɢ ʟɪɴᴋ ɪs ɴᴏᴛ ᴀʟʟᴏᴡᴇᴅ ʜ�
 
 _ZERO_WIDTH = re.compile('[​‌‍⁠﻿­]')
 
-# Common TLDs for bare domains. Kept deliberately explicit so ordinary words
-# with dots (e.g. "file.py", "node.js") are not treated as links.
 _TLDS = (
     'com|net|org|io|ly|gl|in|co|ai|app|dev|info|biz|xyz|online|site|link|'
     'live|top|pro|club|shop|store|tech|cc|gg|ru|tk|uk'
@@ -86,7 +68,6 @@ async def _is_exempt(client, message):
     if _is_anonymous_admin(message):
         return True
     if message.from_user is None:
-        # Channel posts (sender_chat) from other chats are not admins here.
         return False
     if message.from_user.is_self:
         return True
@@ -94,7 +75,6 @@ async def _is_exempt(client, message):
 
 
 async def _links_allowed(chat_id):
-    # Blocked unless an admin explicitly ran /unlock links (stored as False).
     locks = await db.group_db.get_locks(chat_id)
     return locks.get('links') is False
 
@@ -110,8 +90,6 @@ async def _delete_later(message, delay):
 @app.on_message(filters.group, group=1)
 @app.on_edited_message(filters.group, group=1)
 async def enforce_link_guard(client, message):
-    # Cheap regex check first, so admin lookups and DB reads only happen
-    # for messages that actually contain a link.
     if not message_has_link(message):
         return
     if await _links_allowed(message.chat.id):
@@ -128,8 +106,6 @@ async def enforce_link_guard(client, message):
         )
         return
 
-    # Send a plain notice instead of replying: the message we just removed
-    # is no longer a valid reply target.
     try:
         notice = await client.send_message(
             message.chat.id, NOTICE_TEXT, parse_mode=enums.ParseMode.HTML,

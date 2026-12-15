@@ -11,9 +11,6 @@ from .helpers import admin_required, until_date
 
 logger = logging.getLogger(__name__)
 
-# In-memory join timestamps per chat, mirroring the antiflood._hits pattern.
-# Only used to *detect* a flood; the authoritative lockdown state is
-# persisted in group_db so it survives a restart.
 _joins = defaultdict(lambda: deque(maxlen=100))
 
 _VALID_ACTIONS = {'mute', 'kick'}

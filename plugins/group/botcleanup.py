@@ -1,16 +1,3 @@
-"""Remove other bots from groups, keeping only this bot.
-
-* ``/removebots`` inside a group (group admins with ban rights): kicks every
-  other bot from that group.
-* ``/removeallbots confirm`` in private chat (``ADMINS`` only): does the same
-  for every registered group. Without ``confirm`` it only shows a warning.
-* ``/botlist`` inside a group (group admins): lists the bots in that group.
-* ``/botlist`` in private chat (``ADMINS`` only): lists bots in every
-  registered group.
-
-This bot is never removed. A bot is removed by ban + unban, so it is kicked
-but can be added back later.
-"""
 import asyncio
 import logging
 
@@ -93,7 +80,6 @@ async def botlist_everywhere(client, message):
 
 
 async def remove_other_bots(client, chat_id):
-    """Return (removed, failed) counts. Raises if the bot list cannot be read."""
     me = await client.get_me()
     bots = [
         member async for member in client.get_chat_members(

@@ -1,16 +1,3 @@
-"""Silent / Shadow-Mute trap for automated spammers.
-
-Instead of publicly banning or warning a spammer (which alerts them to delete
-and recreate their account), shadow-mute silently restricts them in the group
-without posting any public notice. If a shadow-muted user somehow posts again
-(e.g. after rejoining or permission changes), their message is quietly removed
-and the silent mute is re-applied.
-
-Commands (work in groups including anonymous admins, and in private chat):
-* /shadowmute [reply|@username|user_id] [reason]   (alias: /smute)
-* /unshadowmute [reply|@username|user_id]          (alias: /unsmute)
-* /shadowmutes                                     (alias: /smutes)
-"""
 import asyncio
 import logging
 
@@ -136,7 +123,6 @@ async def shadowmute_cmd(client, message, actor_id):
     reason = ' '.join(args).strip()
     applied = await apply_shadow_mute(client, message.chat.id, user.id, admin_id=actor_id, reason=reason)
 
-    # Keep the group silent: remove the command message itself (and replied spam if any).
     try:
         await message.delete()
     except Exception:
@@ -150,7 +136,6 @@ async def shadowmute_cmd(client, message, actor_id):
         asyncio.create_task(_delete_later(notice, 6))
         return
 
-    # Notify admin privately if possible so nothing appears in the group chat.
     if isinstance(actor_id, int):
         try:
             await client.send_message(
@@ -194,7 +179,6 @@ async def enforce_shadow_mute(client, message):
         return
     if not await db.group_db.is_shadow_muted(message.chat.id, message.from_user.id):
         return
-    # Silently re-apply mute and clean up stray message without notifying the user.
     try:
         await client.restrict_chat_member(message.chat.id, message.from_user.id, _MUTE_PERMS)
     except Exception:

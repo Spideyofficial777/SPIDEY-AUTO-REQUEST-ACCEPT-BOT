@@ -1,20 +1,3 @@
-"""New-account heuristic risk scoring on group join.
-
-Scores newly joined accounts based on signals commonly seen in recreated
-spam accounts (brand-new high Telegram User ID, missing profile photo,
-missing username, suspicious/minimal name, scam/fake flags) and automatically
-sandboxes (mutes), shadow-mutes, kicks, or bans accounts above the configured
-risk threshold.
-
-Commands (work in groups including anonymous admins, and in private chat):
-* /accountrisk on|off
-* /accountrisk threshold <20-100>
-* /accountrisk action mute|shadowmute|kick|ban
-* /accountrisk duration <1-1440>        (mute duration in minutes)
-* /accountrisk newid <user_id_cutoff>   (IDs >= cutoff flagged as fresh)
-* /accountrisk status
-* /riskcheck [reply|@username|user_id]
-"""
 import logging
 import re
 

@@ -4,7 +4,6 @@ from database.database import db
 from .helpers import admin_required, is_admin
 
 TYPES = {'links', 'photo', 'video', 'sticker', 'gif', 'voice', 'audio', 'document', 'poll', 'forward', 'contact', 'location'}
-# Links are blocked unless an admin unlocks them; link checks live in linkguard.py.
 DEFAULT_LOCKED = {'links'}
 
 

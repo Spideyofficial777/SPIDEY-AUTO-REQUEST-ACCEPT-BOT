@@ -1,15 +1,3 @@
-"""Per-group auto-deletion of bot guard alert messages (default 30m, live-editable).
-
-Automatically deletes guard alert notices sent by account_risk, spam_fingerprint,
-automation_guard, and username_guard after a configurable per-group delay.
-Pending deletions are persisted in MongoDB so Render restarts never leave orphan alerts.
-
-Commands (work in groups including anonymous admins, and in private chat):
-* /alertclean                     - show status + live inline buttons
-* /alertclean <time>              - e.g. 30s, 5m, 15m, 30m, 1h, 24h
-* /alertclean on|off|status
-Aliases: /autodeletealerts, /cleanalerts
-"""
 import asyncio
 import logging
 import re
@@ -119,7 +107,6 @@ async def schedule_alert_delete(client, message):
 
 
 async def send_guard_alert(client, chat_id, text, **kwargs):
-    """Drop-in replacement for client.send_message for guard alerts with auto-delete."""
     msg = await client.send_message(chat_id, text, **kwargs)
     await schedule_alert_delete(client, msg)
     return msg

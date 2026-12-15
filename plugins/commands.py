@@ -1,7 +1,3 @@
-# Don't Remove Credit @spideyofficial777
-# Subscribe YouTube Channel For Amazing Bot @spidey_official_777
-# Ask Doubt on telegram @hacker_x_official_777
-
 import os
 import asyncio
 from aiofiles import os
@@ -43,7 +39,6 @@ from plugins.force_sub import missing_force_sub_channels
 
 os.makedirs("logs", exist_ok=True)
 
-# Image URLs
 background_image_url = "https://i.ibb.co/RymDMxS/66e7d1b6.jpg"
 welcome_image = "https://envs.sh/v3t.jpg"
 
@@ -102,7 +97,6 @@ async def start(bot, message):
         )
         return
 
-    # Private chat (force subscription check)
     try:
         missing_channels, unavailable_channels = await missing_force_sub_channels(app, message.from_user.id)
         if unavailable_channels:
@@ -176,7 +170,6 @@ async def start(bot, message):
         )
 
 
-
 async def get_channel_link(client: Client, channel_id: int) -> str:
     """Fetches the invite link of a Telegram channel."""
     try:
@@ -197,14 +190,12 @@ async def get_channel_link(client: Client, channel_id: int) -> str:
 async def check_subscription(client, callback_query: CallbackQuery):
     user_id = callback_query.from_user.id
     try:
-        # Check if user is subscribed to all required channels
         missing_channels, unavailable_channels = await missing_force_sub_channels(client, user_id)
         if unavailable_channels:
             logging.warning(f"Force-sub unavailable channels: {unavailable_channels}")
         if missing_channels:
             raise UserNotParticipant
 
-        # If user is subscribed, show main menu
         keyboard = InlineKeyboardMarkup([
             [InlineKeyboardButton("➕ Add Me to Your Channel ➕", url="https://t.me/SPIDER_MAN_GAMING_bot?startchannel=Bots4Sale&admin=invite_users+manage_chat")],
             [InlineKeyboardButton("🚀 Channel", url="https://t.me/+cMlrPqMjUwtmNTI1"),
@@ -219,7 +210,6 @@ async def check_subscription(client, callback_query: CallbackQuery):
         )
 
     except UserNotParticipant:
-        # If not subscribed, show the join buttons
         buttons = []
         for channel_id in CHANNEL_IDS:
             try:
@@ -343,7 +333,6 @@ async def send_msg(bot, message):
                 except Exception as e:
                     error_logs += f"‼️ Error in ID <code>{target_id}</code>: <code>{str(e)}</code>\n"
 
-            # ✅ Ensure proper message formatting to avoid ENTITY_BOUNDS_INVALID error
             await message.reply_text(f"<b>✅ ꜱᴜᴄᴄᴇꜱꜱғᴜʟʟʏ ꜱᴇɴᴛ ᴍᴇꜱꜱᴀɢᴇꜱ ᴛᴏ `{success_count}` ᴜꜱᴇʀꜱ.\n\n{error_logs}</b>")
 
         except Exception as e:
@@ -389,7 +378,6 @@ async def who_is(client, message):
         except:
             pass
 
-    # **Buttons**
     buttons = [[InlineKeyboardButton('🔐 Close', callback_data='close_data')]]
     reply_markup = InlineKeyboardMarkup(buttons)
     
@@ -416,6 +404,3 @@ async def help_command(client, message):
     await message.reply_text(script.HELP_TXT)
  
 
-# Don't Remove Credit @spideyofficial777
-# Subscribe YouTube Channel For Amazing Bot @spidey_official_777
-# Ask Doubt on telegram @hacker_x_official_777

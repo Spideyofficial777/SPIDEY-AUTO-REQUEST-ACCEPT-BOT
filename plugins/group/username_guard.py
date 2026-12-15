@@ -1,20 +1,3 @@
-"""Per-group @username mention blocker (manual ON/OFF per group).
-
-Blocks non-admin group messages (and edited messages) containing @username
-mentions such as scam handles (@Yizuetn), while exempting group admins,
-anonymous admins, @admin/@admins reports, the bot's own username, and any
-per-group whitelisted usernames.
-
-Commands (work in groups including anonymous admins, and in private chat):
-* /usernameguard on|off
-* /usernameguard action delete|mute|shadowmute|ban
-* /usernameguard duration <1-10080>     (mute minutes when action is mute)
-* /usernameguard allow <@username>      (whitelist a handle in this group)
-* /usernameguard disallow <@username>   (remove from whitelist)
-* /usernameguard clearallow             (clear whitelist)
-* /usernameguard status
-Aliases: /nousername, /blockusername
-"""
 import asyncio
 import logging
 import re
@@ -106,7 +89,6 @@ def has_disallowed_username(message, client=None, whitelist=None):
 
     if mentions:
         return any(handle not in allowed for handle in mentions)
-    # Entity reported a mention that regex didn't extract (e.g. unusual form)
     return True
 
 
@@ -242,7 +224,6 @@ async def usernameguard_cmd(client, message, actor_id):
 @app.on_message(filters.group, group=16)
 @app.on_edited_message(filters.group, group=16)
 async def enforce_username_guard(client, message):
-    # Cheap check first so DB and admin lookups only run when a mention exists.
     mentions, has_entity = extract_message_mentions(message)
     if not mentions and not has_entity:
         return
@@ -270,7 +251,6 @@ async def enforce_username_guard(client, message):
     mute_minutes = settings.get('mute_minutes', 60)
     applied = await _apply_action(client, message.chat.id, message.from_user, action, mute_minutes)
 
-    # Stay completely silent in shadowmute mode so spammers are not tipped off.
     if action == 'shadowmute':
         return
 

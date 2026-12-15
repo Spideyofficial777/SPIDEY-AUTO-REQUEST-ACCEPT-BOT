@@ -1,26 +1,3 @@
-"""Adult-content guard with an escalating strike system.
-
-Behaviour for non-admin members:
-
-* A message whose text or caption contains an adult word is deleted.
-* Offence 1 and 2: warning only ("warning 1/3", "warning 2/3").
-* Offence 3: mute for MUTE_DURATIONS[0] (10 minutes).
-* After a mute, every further offence gives one warning and an immediate mute,
-  with a longer duration: 1 hour after the second mute, 1 day after the third.
-* After MAX_MUTES mutes, the next offence bans the user.
-
-Photos, static stickers and image files (JPEG, PNG, WebP, GIF, BMP up to 10 MB)
-are also checked when GOOGLE_VISION_API_KEY is set (see imageguard.py).
-Animated stickers, GIF animations and videos are not checked.
-
-Admins, anonymous admins and the bot are exempt.
-
-Commands:
-* /adultword add|del <word>  (group admins) add or remove a group-specific word
-* /adultwords                 show the words in use
-* /strikes [reply|user]       (group admins) show a user's warnings and mutes
-* /resetstrikes [reply|user]  (group admins) clear a user's warnings and mutes
-"""
 import asyncio
 import logging
 import os
@@ -60,7 +37,6 @@ def _load_words_file(path):
     return words
 
 
-# Loaded once at startup from plugins/group/adult/adult_words.txt.
 DEFAULT_ADULT_WORDS = _load_words_file(WORDS_FILE)
 
 _ZERO_WIDTH = re.compile('[\u200b\u200c\u200d\u2060\ufeff\u00ad]')
@@ -137,13 +113,11 @@ async def _apply_offence(client, chat, user):
     )
 
 
-# Vision accepts images up to about 10 MB; larger files are skipped.
 IMAGE_MAX_BYTES = 10 * 1024 * 1024
 IMAGE_MIME_TYPES = ('image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/bmp')
 
 
 def _image_candidate(message):
-    """Return (file_unique_id, file_id) for a photo, static sticker or image file, else None."""
     photo = getattr(message, 'photo', None)
     if photo:
         return photo.file_unique_id, photo.file_id

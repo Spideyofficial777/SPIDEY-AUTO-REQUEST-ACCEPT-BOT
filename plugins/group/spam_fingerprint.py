@@ -1,21 +1,3 @@
-"""Cross-account spam fingerprinting and fuzzy-match auto-enforcement.
-
-Normalizes messages (stripping zero-width characters, Unicode homoglyphs,
-extra whitespace and punctuation noise) and matches them against saved spam
-fingerprints for the chat. When a recreated account posts the same or a
-similar spam message (>= configured threshold), the bot deletes the message
-and applies the configured action (ban, mute, or shadowmute).
-
-Commands (work in groups including anonymous admins, and in private chat):
-* /spamfp on|off
-* /spamfp add [text]           (or reply to a spam message in a group)
-* /spamfp del <number>
-* /spamfp list
-* /spamfp clear
-* /spamfp threshold <60-95>
-* /spamfp action ban|mute|shadowmute
-* /spamfp status
-"""
 import difflib
 import hashlib
 import logging
@@ -40,7 +22,6 @@ _ZERO_WIDTH_RE = re.compile(r'[\u200b\u200c\u200d\u2060\ufeff\u00ad]')
 _NOISE_RE = re.compile(r'[^\w\s]', re.UNICODE)
 _SPACE_RE = re.compile(r'\s+')
 
-# Common Cyrillic / Greek homoglyphs used by spammers to evade exact filters.
 _HOMOGLYPHS = str.maketrans({
     'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'х': 'x', 'у': 'y',
     'і': 'i', 'ј': 'j', 'ѕ': 's', 'ԁ': 'd', 'ɡ': 'g', 'һ': 'h', 'ӏ': 'l',

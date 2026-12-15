@@ -29,7 +29,6 @@ SUPPORTED = [
     "welcome", "goodbye", "antiflood",
     "setwelcome", "setgoodbye",
     "cleanwelcome", "cleangoodbye", "greetingsettings",
-    # High-level anti-spam & anti-automation commands
     "spamfp",
     "shadowmute", "smute", "unshadowmute", "unsmute", "shadowmutes", "smutes",
     "accountrisk", "riskcheck",
