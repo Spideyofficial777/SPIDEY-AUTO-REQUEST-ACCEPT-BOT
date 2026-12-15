@@ -7,6 +7,80 @@ project's real commit history by `.github/workflows/release.yml` and
 `.github/workflows/monthly-maintenance.yml` — see `AUTOMATION.md` for how
 that works. Nothing is added by hand.
 
+## [v2.3.0] - 2026-12-15
+
+## Highlights
+
+- Add interactive role-gated help menu (b29499f)
+- Add /mygroups switcher and PM control for all group guards (fd7b7eb)
+- Add federation bans and global ban/mute system (561b3a1)
+
+## New Features
+
+- Add interactive role-gated help menu (b29499f)
+- Add /mygroups switcher and PM control for all group guards (fd7b7eb)
+- Add federation bans and global ban/mute system (561b3a1)
+- Add JSON group settings backup and restore (8d5fddb)
+- Add group and global bot cleanup commands (8648ed7)
+- Add adult word and SafeSearch image guard (503a55b)
+- Add anti-raid detection and lockdown mode (41566b7)
+- Add always-on link guard with default locked links (ffcbc35)
+- Add deleted accounts filter and removal commands (dbbeba5)
+- Add per-group auto-delete for guard alerts with live buttons (8217981)
+- Add per-group @username mention blocker (94fbbce)
+- Add join-trap, repeat, and robotic cadence detection (7f77b13)
+- Add new-account heuristic risk scoring (8086241)
+- Add cross-account fuzzy spam fingerprinting (4bfb652)
+- Add silent shadow-mute trap plugin (a2967dc)
+- Add MongoDB collections and indexes for anti-spam, guards, raids, feds, and alert cleanup (c571a18)
+- Add anonymous admin verification and target resolution helpers (6f0052e)
+
+## Bug Fixes
+
+- Define InvalidHash, fix pyrofork ChatPermissions, and isolate start reaction (d22a5cb)
+
+## Documentation
+
+- Monthly README timestamp refresh [skip ci] (c5b1cf1)
+- Monthly README timestamp refresh [skip ci] (d56f50a)
+- Monthly README timestamp refresh [skip ci] (1331528)
+- Monthly README timestamp refresh [skip ci] (1d4528a)
+- Monthly README timestamp refresh [skip ci] (f6d7e76)
+
+## Internal Changes
+
+- Register all new group modules, help system, and alert cleanup scheduler (227ec14)
+- Change bot import (34e861b)
+
+## Files Updated
+
+- `Spidey/util/render_template.py`
+- `bot.py`
+- `database/group_db.py`
+- `plugins/commands.py`
+- `plugins/group/account_risk.py`
+- `plugins/group/adult/adult_words.txt`
+- `plugins/group/adultguard.py`
+- `plugins/group/alert_cleanup.py`
+- `plugins/group/antiraid.py`
+- `plugins/group/automation_guard.py`
+- `plugins/group/backup.py`
+- `plugins/group/botcleanup.py`
+- `plugins/group/deleted_cleanup.py`
+- `plugins/group/federation.py`
+- `plugins/group/globalban.py`
+- `plugins/group/helpers.py`
+- `plugins/group/imageguard.py`
+- `plugins/group/linkguard.py`
+- `plugins/group/locks.py`
+- `plugins/group/moderation.py`
+- …and 15 more file(s)
+
+## Contributors
+
+- SPIDEY OFFICIAL
+- spideyofficial777
+
 ## [v2.2.1] - 2026-07-12
 
 ## Bug Fixes
