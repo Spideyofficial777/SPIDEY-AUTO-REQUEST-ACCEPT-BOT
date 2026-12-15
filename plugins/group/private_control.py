@@ -8,10 +8,18 @@ from Spidey.bot import SpideyBot as app
 from database.database import db
 from .helpers import is_admin, media_payload, send_payload
 from .group_selector import resolve_groups
-from .locks import TYPES
+from .locks import TYPES, _is_locked
+from .spam_fingerprint import handle_spamfp_command
+from .shadow_mute import handle_shadowmute_private
+from .account_risk import handle_accountrisk_command, handle_riskcheck_private
+from .automation_guard import handle_autoguard_command
+from .deleted_cleanup import handle_deleted_list, handle_remove_deleted
+from .username_guard import handle_usernameguard_command
+from .alert_cleanup import handle_alertclean_command
 
 _PENDING = {}
 _PENDING_TTL = 600
+_ACTIVE_GROUP = {}
 
 SUPPORTED = [
     "save", "get", "clear", "notes",
@@ -21,6 +29,15 @@ SUPPORTED = [
     "welcome", "goodbye", "antiflood",
     "setwelcome", "setgoodbye",
     "cleanwelcome", "cleangoodbye", "greetingsettings",
+    # High-level anti-spam & anti-automation commands
+    "spamfp",
+    "shadowmute", "smute", "unshadowmute", "unsmute", "shadowmutes", "smutes",
+    "accountrisk", "riskcheck",
+    "autoguard",
+    "deletedlist", "deletedaccs", "zombies",
+    "removedeleted", "cleandeleted", "removezombies",
+    "usernameguard", "nousername", "blockusername",
+    "alertclean", "autodeletealerts", "cleanalerts",
 ]
 
 ON = {"on", "yes", "true", "1"}
@@ -103,7 +120,7 @@ async def execute(client, source_message, chat_id, command, args, payload=None, 
 
     if command == "locks":
         locks = await db.group_db.get_locks(chat_id)
-        lines = [f'• {key}: {"ʟᴏᴄᴋᴇᴅ" if locks.get(key) else "ᴜɴʟᴏᴄᴋᴇᴅ"}' for key in sorted(TYPES)]
+        lines = [f'• {key}: {"ʟᴏᴄᴋᴇᴅ" if _is_locked(locks, key) else "ᴜɴʟᴏᴄᴋᴇᴅ"}' for key in sorted(TYPES)]
         return "ʟᴏᴄᴋ sᴛᴀᴛᴜs\n" + "\n".join(lines)
 
     if command in ("blacklist", "unblacklist"):
@@ -168,6 +185,35 @@ async def execute(client, source_message, chat_id, command, args, payload=None, 
             f'• ᴀᴜᴛᴏ ᴅᴇʟᴇᴛᴇ: {"ᴏɴ" if settings.get("auto_delete", True) else "ᴏꜰꜰ"}'
         )
 
+    if command == "spamfp":
+        return await handle_spamfp_command(client, chat_id, args, actor_id=actor_id)
+
+    if command in ("shadowmute", "smute", "unshadowmute", "unsmute", "shadowmutes", "smutes"):
+        return await handle_shadowmute_private(client, chat_id, command, args, actor_id=actor_id)
+
+    if command == "accountrisk":
+        return await handle_accountrisk_command(client, chat_id, args)
+
+    if command == "riskcheck":
+        return await handle_riskcheck_private(client, chat_id, args)
+
+    if command == "autoguard":
+        return await handle_autoguard_command(client, chat_id, args)
+
+    if command in ("deletedlist", "deletedaccs", "zombies"):
+        return await handle_deleted_list(client, chat_id)
+
+    if command in ("removedeleted", "cleandeleted", "removezombies"):
+        return await handle_remove_deleted(client, chat_id)
+
+    if command in ("usernameguard", "nousername", "blockusername"):
+        return await handle_usernameguard_command(client, chat_id, args)
+
+    if command in ("alertclean", "autodeletealerts", "cleanalerts"):
+        text, markup = await handle_alertclean_command(client, chat_id, args)
+        await source_message.reply(text, parse_mode=enums.ParseMode.HTML, reply_markup=markup)
+        return None
+
     return "ᴜɴsᴜᴘᴘᴏʀᴛᴇᴅ ᴄᴏᴍᴍᴀɴᴅ."
 
 
@@ -186,6 +232,17 @@ async def private_group_control(client, message):
             "ɴᴏ ᴍᴀɴᴀɢᴇᴀʙʟᴇ ɢʀᴏᴜᴘ ꜰᴏᴜɴᴅ. "
             "ᴀᴅᴅ ᴍᴇ ᴛᴏ ᴀ ɢʀᴏᴜᴘ ᴀɴᴅ ᴍᴀᴋᴇ ᴍᴇ ᴀᴅᴍɪɴ."
         )
+
+    active_id = _ACTIVE_GROUP.get(message.from_user.id)
+    if active_id is not None:
+        matched = next(((cid, t) for cid, t in groups if cid == active_id), None)
+        if matched:
+            chat_id, title = matched
+            result = await execute(client, message, chat_id, command, args, payload)
+            if result:
+                await message.reply(f"<b>{title}</b>\n\n{result}", parse_mode=enums.ParseMode.HTML)
+            return
+        _ACTIVE_GROUP.pop(message.from_user.id, None)
 
     if len(groups) == 1:
         chat_id, title = groups[0]
@@ -248,5 +305,65 @@ async def private_group_control_callback(client, query):
             f"<b>{title}</b>\n\n{result}",
             parse_mode=enums.ParseMode.HTML,
         )
+
+
+def _mygroups_view(user_id, groups):
+    active_id = _ACTIVE_GROUP.get(user_id)
+    lines = []
+    rows = []
+    for idx, (chat_id, title) in enumerate(groups[:50], start=1):
+        mark = " ✅" if chat_id == active_id else ""
+        lines.append(f"{idx}. <b>{title}</b> (<code>{chat_id}</code>){mark}")
+        rows.append([InlineKeyboardButton(f"{'✅ ' if chat_id == active_id else ''}{title[:45]}", callback_data=f"mgset:{chat_id}")])
+    rows.append([InlineKeyboardButton("🔄 ᴀsᴋ ᴇᴠᴇʀʏ ᴛɪᴍᴇ (ᴀᴜᴛᴏ)", callback_data="mgset:auto")])
+    mode = "ᴀsᴋ ᴇᴠᴇʀʏ ᴛɪᴍᴇ" if active_id is None else f"ᴀᴄᴛɪᴠᴇ: <code>{active_id}</code>"
+    text = (
+        f"<b>ʏᴏᴜʀ ᴍᴀɴᴀɢᴇᴀʙʟᴇ ɢʀᴏᴜᴘs ({len(groups)})</b>\n"
+        f"<b>ᴍᴏᴅᴇ:</b> {mode}\n\n"
+        + "\n".join(lines)
+        + "\n\nᴛᴀᴘ ᴀ ɢʀᴏᴜᴘ ʙᴇʟᴏᴡ ᴛᴏ sᴇʟᴇᴄᴛ ɪᴛ ꜰᴏʀ ᴘʀɪᴠᴀᴛᴇ ᴄᴏᴍᴍᴀɴᴅs."
+    )
+    return text, InlineKeyboardMarkup(rows)
+
+
+@app.on_message(filters.command("mygroups") & filters.private)
+async def mygroups_cmd(client, message):
+    if not message.from_user:
+        return
+    groups = await manageable_groups(client, message.from_user.id)
+    if not groups:
+        return await message.reply(
+            "ɴᴏ ᴍᴀɴᴀɢᴇᴀʙʟᴇ ɢʀᴏᴜᴘ ꜰᴏᴜɴᴅ.\n"
+            "ᴀᴅᴅ ᴍᴇ ᴀs ᴀᴅᴍɪɴ ɪɴ ʏᴏᴜʀ ɢʀᴏᴜᴘ ᴀɴᴅ sᴇɴᴅ /locks ᴏɴᴄᴇ ᴛʜᴇʀᴇ ᴛᴏ ʀᴇɢɪsᴛᴇʀ ɪᴛ."
+        )
+    text, markup = _mygroups_view(message.from_user.id, groups)
+    await message.reply(text, reply_markup=markup, parse_mode=enums.ParseMode.HTML)
+
+
+@app.on_callback_query(filters.regex(r"^mgset:"))
+async def mygroups_select_callback(client, query):
+    if not query.from_user:
+        return
+    value = query.data.split(":", 1)[1]
+    groups = await manageable_groups(client, query.from_user.id)
+    if not groups:
+        return await query.answer("ɴᴏ ᴍᴀɴᴀɢᴇᴀʙʟᴇ ɢʀᴏᴜᴘs ꜰᴏᴜɴᴅ.", show_alert=True)
+
+    if value == "auto":
+        _ACTIVE_GROUP.pop(query.from_user.id, None)
+        await query.answer("ᴍᴏᴅᴇ sᴇᴛ ᴛᴏ ᴀsᴋ ᴇᴠᴇʀʏ ᴛɪᴍᴇ.", show_alert=False)
     else:
-        await query.message.edit_text(f"<b>{title}</b>\n\nᴅᴏɴᴇ.", parse_mode=enums.ParseMode.HTML)
+        try:
+            chat_id = int(value)
+        except ValueError:
+            return await query.answer("ɪɴᴠᴀʟɪᴅ ɢʀᴏᴜᴘ.", show_alert=True)
+        if not any(cid == chat_id for cid, _ in groups):
+            return await query.answer("ʏᴏᴜ ᴀʀᴇ ɴᴏᴛ ᴀɴ ᴀᴅᴍɪɴ ɪɴ ᴛʜɪs ɢʀᴏᴜᴘ.", show_alert=True)
+        _ACTIVE_GROUP[query.from_user.id] = chat_id
+        await query.answer("ᴀᴄᴛɪᴠᴇ ɢʀᴏᴜᴘ ᴜᴘᴅᴀᴛᴇᴅ.", show_alert=False)
+
+    text, markup = _mygroups_view(query.from_user.id, groups)
+    try:
+        await query.message.edit_text(text, reply_markup=markup, parse_mode=enums.ParseMode.HTML)
+    except Exception:
+        pass
