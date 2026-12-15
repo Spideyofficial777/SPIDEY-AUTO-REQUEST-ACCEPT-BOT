@@ -20,7 +20,7 @@ def is_enabled(value, default):
         return default
         
 #--------------------------------------------        
-VERSION = "2.4.0"
+VERSION = "3.0.0"
 script.RESTART_TXT = script.RESTART_TXT.replace("{VERSION}", VERSION)
 script.ALERT_MSG = script.ALERT_MSG.replace("{VERSION}", VERSION)
 script.ABOUT_TXT = script.ABOUT_TXT.replace("{VERSION}", VERSION)
@@ -38,7 +38,7 @@ CHANNEL_IDS = list(map(int, getenv("CHANNEL_IDS", "-1001959922658,-1002470391435
 EMOJI_MODE = bool(environ.get('EMOJI_MODE', True))  # Emoji status On (True) / Off (False)
 
 # ⚠️ Attention: Do not change the reactions, otherwise bot reactions may stop working   
-REACTIONS = ["🤝", "😇", "🤗", "😍", "👍", "🎅", "😐", "🥰", "🤩", "😱", "🤣", "😘", "👏", "😛", "😈", "🎉", "⚡️", "🫡", "🤓", "😎", "🏆", "🔥", "🤭", "🌚", "🆒", "👻", "😁"]
+REACTIONS = ["🤝", "😇", "🤗", "😍", "👍", "🎅", "😐", "🥰", "🤩", "😱", "🤣", "😘", "👏", "😛", "😈", "🎉", "⚡", "🫡", "🤓", "😎", "🏆", "🔥", "🤭", "🌚", "🆒", "👻", "😁"]
 #--------------------------------------------        
 ADMINS = list(map(int, getenv("ADMINS", "5518489725").split()))
 #--------------------------------------------    
