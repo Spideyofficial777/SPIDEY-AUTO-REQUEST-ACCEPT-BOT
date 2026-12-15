@@ -1,22 +1,19 @@
 from pyrogram import filters
 from Spidey.bot import SpideyBot as app
 from database.database import db
-from .helpers import is_admin, media_payload
+from .helpers import admin_required, media_payload
 
 ON = {'on', 'yes', 'true', '1'}
 OFF = {'off', 'no', 'false', '0'}
 
 
-async def admin_only(client, message):
-    return bool(message.from_user and await is_admin(client, message.chat.id, message.from_user.id))
-
-
 @app.on_message(filters.command(['welcome', 'goodbye', 'antiflood']) & filters.group)
-async def setting(client, message):
-    if not await admin_only(client, message):
-        return
+@admin_required
+async def setting(client, message, actor_id):
     if len(message.command) < 2:
-        return await message.reply('ᴜsᴀɢᴇ: /welcome on|off')
+        cmd = message.command[0].lower()
+        usage = 'ᴜsᴀɢᴇ: /antiflood 0 ᴏʀ 3-20' if cmd == 'antiflood' else f'ᴜsᴀɢᴇ: /{cmd} on|off'
+        return await message.reply(usage)
     command, value = message.command[0].lower(), message.command[1].lower()
     if command == 'antiflood':
         try:
@@ -34,9 +31,8 @@ async def setting(client, message):
 
 
 @app.on_message(filters.command(['setwelcome', 'setgoodbye']) & filters.group)
-async def set_greeting(client, message):
-    if not await admin_only(client, message):
-        return
+@admin_required
+async def set_greeting(client, message, actor_id):
     kind = 'welcome' if message.command[0].lower() == 'setwelcome' else 'goodbye'
     values = {}
     if message.reply_to_message:
@@ -55,9 +51,8 @@ async def set_greeting(client, message):
 
 
 @app.on_message(filters.command(['cleanwelcome', 'cleangoodbye']) & filters.group)
-async def clean_greeting(client, message):
-    if not await admin_only(client, message):
-        return
+@admin_required
+async def clean_greeting(client, message, actor_id):
     kind = 'welcome' if message.command[0].lower() == 'cleanwelcome' else 'goodbye'
     await db.col.update_one({'_id': message.chat.id}, {'$unset': {
         f'{kind}_text': '', f'{kind}_media': '', f'{kind}_media_type': ''
