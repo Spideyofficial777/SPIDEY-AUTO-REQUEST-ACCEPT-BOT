@@ -7,6 +7,48 @@ project's real commit history by `.github/workflows/release.yml` and
 `.github/workflows/monthly-maintenance.yml` — see `AUTOMATION.md` for how
 that works. Nothing is added by hand.
 
+## [v2.4.0] - 2026-12-15
+
+## Highlights
+
+- Add interactive admin action desk buttons for reports (ea083f7)
+
+## New Features
+
+- Add interactive admin action desk buttons for reports (ea083f7)
+
+## Improvements
+
+- Remove verbose comments and multi-line docstrings across plugins (7387e85)
+
+## Files Updated
+
+- `bot.py`
+- `database/group_db.py`
+- `plugins/commands.py`
+- `plugins/group/account_risk.py`
+- `plugins/group/adultguard.py`
+- `plugins/group/alert_cleanup.py`
+- `plugins/group/antiraid.py`
+- `plugins/group/automation_guard.py`
+- `plugins/group/botcleanup.py`
+- `plugins/group/deleted_cleanup.py`
+- `plugins/group/federation.py`
+- `plugins/group/helpers.py`
+- `plugins/group/imageguard.py`
+- `plugins/group/linkguard.py`
+- `plugins/group/locks.py`
+- `plugins/group/private_control.py`
+- `plugins/group/reports.py`
+- `plugins/group/shadow_mute.py`
+- `plugins/group/spam_fingerprint.py`
+- `plugins/group/username_guard.py`
+- …and 1 more file(s)
+
+## Contributors
+
+- SPIDEY OFFICIAL
+
 ## [v2.3.0] - 2026-12-15
 
 ## Highlights
