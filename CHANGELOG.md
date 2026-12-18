@@ -7,6 +7,28 @@ project's real commit history by `.github/workflows/release.yml` and
 `.github/workflows/monthly-maintenance.yml` — see `AUTOMATION.md` for how
 that works. Nothing is added by hand.
 
+## [v3.0.1] - 2026-12-18
+
+## Documentation
+
+- Redesign responsive V3.0 README for mobile and desktop (621634a)
+- Refresh README timestamp [skip ci] (5e1b615)
+- Update features, commands overview, and configuration variables (b8fff31)
+
+## Internal Changes
+
+- Bump version to 3.0.0 across repo (1f7f703)
+
+## Files Updated
+
+- `Spidey/__init__.py`
+- `configs.py`
+
+## Contributors
+
+- SPIDEY OFFICIAL
+- spideyofficial777
+
 ## [v2.4.0] - 2026-12-15
 
 ## Highlights

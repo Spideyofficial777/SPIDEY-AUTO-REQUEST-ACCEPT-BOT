@@ -27,7 +27,7 @@
 <!-- AUTOMATED METADATA – updated by .github/workflows/readme-update.yml and monthly-maintenance.yml, do not edit by hand -->
 | 📅 Updated | 🏷️ Version | 📆 Release | ⭐ Stars | 🍴 Forks |
 |:-:|:-:|:-:|:-:|:-:|
-| <!-- LAST_UPDATED -->December 15, 2026<!-- END_LAST_UPDATED --> | <!-- LATEST_VERSION -->v3.0.0<!-- END_LATEST_VERSION --> | <!-- LAST_RELEASE_DATE -->2026-12-15<!-- END_LAST_RELEASE_DATE --> | <!-- REPO_STARS -->16<!-- END_REPO_STARS --> | <!-- REPO_FORKS -->7<!-- END_REPO_FORKS --> |
+| <!-- LAST_UPDATED -->December 18, 2026<!-- END_LAST_UPDATED --> | <!-- LATEST_VERSION -->v3.0.1<!-- END_LATEST_VERSION --> | <!-- LAST_RELEASE_DATE -->2026-12-18<!-- END_LAST_RELEASE_DATE --> | <!-- REPO_STARS -->17<!-- END_REPO_STARS --> | <!-- REPO_FORKS -->12<!-- END_REPO_FORKS --> |
 
 </div>
 
